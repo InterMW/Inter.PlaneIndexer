@@ -39,7 +39,7 @@ public class PlaneShortTermHistoryRepository : RedisRepository<PlaneHistoryConte
         {
             return planes.Select(_ => JsonConvert.DeserializeObject<PlaneMinimal>(_));
         }
-        return Array.Empty<PlaneMinimal>();
+        return [];
     }
     
     static string ToCheckinKey(long now) => $"plane_indexer_checkin_{now}";
