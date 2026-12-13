@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Domain;
 using Infrastructure.Repository.Core;
 using Microsoft.Extensions.Logging;
@@ -27,8 +28,12 @@ public class AggregaterDomainService : IAggregaterDomainService
     {
         var offsetTime = now - 60;
         var relevantPlanes = await _planeHistoryCache.GetPlanesInMinute(offsetTime);
-        await Task.WhenAll(relevantPlanes.Select(_ => CompilePlane(_, offsetTime)));
-        await _planeHistoryRepository.CleanupOldPlaneLinks(now - 60 * 60 * 24);
+        Stopwatch j = new();
+        
+        var compileTask = Task.WhenAll(relevantPlanes.Select(_ => CompilePlane(_, offsetTime)));
+        var cleanupTask = _planeHistoryRepository.CleanupOldPlaneLinks(now - 60 * 60 * 24);
+
+        await Task.WhenAll(compileTask, cleanupTask);
     }
 
     private async Task CompilePlane(string hexValue, long offsetTime)

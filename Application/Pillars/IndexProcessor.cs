@@ -35,6 +35,7 @@ public class IndexProcessor : IStandardConsumer
             
             _logger.LogInformation("whell");
             Console.Write(ex.Message);
+            Console.Write(ex.StackTrace);
         }
         
         _logger.LogInformation("Aggregated for minute {time}", time-60);
