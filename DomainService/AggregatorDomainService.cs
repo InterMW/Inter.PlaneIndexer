@@ -26,15 +26,34 @@ public class AggregaterDomainService : IAggregaterDomainService
 
     public async Task AggregatePlanes(long now)
     {
+        var compileTask = CompilePlanes(now);
+
+        await Task.WhenAll(compileTask, Cleanup(now));
+    }
+
+    private async Task CompilePlanes(long now)
+    {
+        Stopwatch timer = new();
+        timer.Start();
         var offsetTime = now - 60;
         var relevantPlanes = await _planeHistoryCache.GetPlanesInMinute(offsetTime);
-        Stopwatch j = new();
         
-        var compileTask = Task.WhenAll(relevantPlanes.Select(_ => CompilePlane(_, offsetTime)));
-        var cleanupTask = _planeHistoryRepository.CleanupOldPlaneLinks(now - 60 * 60 * 24);
+        await Task.WhenAll(relevantPlanes.Select(_ => CompilePlane(_, offsetTime)));
+        timer.Stop();
 
-        await Task.WhenAll(compileTask, cleanupTask);
+        Console.WriteLine("Compile Planes took" + timer.ElapsedMilliseconds);
+
     }
+
+    private async Task Cleanup(long now)
+    {
+        Stopwatch timer = new();
+        timer.Start();
+        await  _planeHistoryRepository.CleanupOldPlaneLinks(now - 60 * 60 * 24);
+        timer.Stop();
+        Console.WriteLine("Cleanup Planes took" + timer.ElapsedMilliseconds);
+    }
+
 
     private async Task CompilePlane(string hexValue, long offsetTime)
     {
